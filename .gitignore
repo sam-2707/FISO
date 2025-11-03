@@ -1,0 +1,87 @@
+# Binaries
+*.out
+*.exe
+fiso_server
+
+# Archives
+*.zip
+*.tar.gz
+
+# Go dependencies
+vendor/
+
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+gcp-credentials.json
+
+# Database files (production data should not be committed)
+*.db
+fiso_production.db
+
+# Logs
+*.log
+logs/
+
+# Development status and temporary documentation files
+*STATUS*.md
+*COMPLETE*.md
+*ENHANCEMENT*.md
+*NOVEL*.md
+*SUMMARY*.md
+*ISSUES*.md
+
+# IDE files
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Kubernetes Local Secrets
+k8s/*secrets.local.yaml
+k8s/*.local.yaml
+
+# AWS/Cloud Credentials
+*.pem
+*.key
+aws-credentials.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+D:\DS LiT\fiso\k8s\fiso-secrets.yaml
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Cache directories
+cache/
+.cache/
+
+# Build artifacts
+dist/
+build/
+node_modules/
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+
+# AI model files (too large for git)
+*.model
+*.pkl
+models/
+
+# Dashboard files - Keep only essential ones
+dashboard/*_test.html
+dashboard/*_backup.html
+dashboard/*_old.html
+dashboard/*_draft.html
+dashboard/temp_*.html
