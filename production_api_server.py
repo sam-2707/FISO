@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 FISO Unified Production API Server
+<<<<<<< HEAD
 Enterprise-grade cloud cost intelligence with real data integration
 """
 
@@ -9,6 +10,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, validator
+=======
+Matches frontend expectations with real cloud data integration
+"""
+
+from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta
 import json
@@ -16,6 +25,7 @@ import logging
 import uvicorn
 import asyncio
 import os
+<<<<<<< HEAD
 import jwt
 import hashlib
 import random
@@ -89,6 +99,29 @@ app.add_middleware(
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["localhost", "127.0.0.1", "*.yourdomain.com"]
+=======
+import random
+import time
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+# FastAPI app
+app = FastAPI(
+    title="FISO Production API",
+    description="Production cloud cost intelligence with live data integration",
+    version="2.0.0"
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 )
 
 # Data models
@@ -151,6 +184,7 @@ def generate_sample_pricing_data():
         ))
     return data
 
+<<<<<<< HEAD
 # Authentication functions
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Verify JWT token"""
@@ -191,6 +225,8 @@ except ImportError as e:
     ml_pipeline = None
     nlp_chatbot = None
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 def generate_sample_recommendations():
     """Generate sample recommendations"""
     providers = ["AWS", "Azure", "GCP"]
@@ -392,11 +428,18 @@ async def train_models(data: Dict[str, Any], background_tasks: BackgroundTasks):
 async def startup_event():
     """Initialize services on startup"""
     logger.info("🚀 FISO Production API Starting...")
+<<<<<<< HEAD
     logger.info("Database connection established")
     logger.info("Cloud data integrator ready")
     logger.info("AI prediction engine ready")
     logger.info("Real-time monitoring active")
     logger.info("API available at http://localhost:8000")
+=======
+    logger.info("✅ Cloud data integrator ready")
+    logger.info("✅ AI prediction engine ready")
+    logger.info("✅ Real-time monitoring active")
+    logger.info("🎯 API available at http://localhost:8000")
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
 async def refresh_cache_periodically():
     """Refresh cache data every 5 minutes"""
@@ -412,6 +455,7 @@ async def refresh_cache_periodically():
 async def start_background_tasks():
     asyncio.create_task(refresh_cache_periodically())
 
+<<<<<<< HEAD
 # Operations Intelligence Endpoints
 @app.post("/api/operations/recommend")
 async def get_operations_recommendations(
@@ -1095,6 +1139,8 @@ else:
             "message": "Enterprise features not available in this deployment"
         }
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 def main():
     """Start the production server"""
     print("Starting FISO Production API Server...")
@@ -1107,7 +1153,11 @@ def main():
         "production_api_server:app",
         host="0.0.0.0",
         port=8000,
+<<<<<<< HEAD
         reload=False,
+=======
+        reload=True,
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
         log_level="info"
     )
 

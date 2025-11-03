@@ -67,6 +67,7 @@ const PulsingAvatar = styled(Avatar)(({ theme }) => ({
 
 function EnhancedAIInsights() {
   const theme = useTheme();
+<<<<<<< HEAD
   
   const generateDemoInsights = () => {
     const demoData = {
@@ -82,6 +83,47 @@ function EnhancedAIInsights() {
         efficiency: Math.random() * 15 + 80,
         prediction: Math.random() * 25 + 15
       })),
+=======
+  const [insights, setInsights] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchAIInsights = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/ai/insights');
+        if (response.ok) {
+          const data = await response.json();
+          setInsights(data);
+        } else {
+          setInsights(generateDemoInsights());
+        }
+      } catch (error) {
+        console.warn('Using demo AI insights:', error);
+        setInsights(generateDemoInsights());
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAIInsights();
+    const interval = setInterval(fetchAIInsights, 60000); // Refresh every minute
+    return () => clearInterval(interval);
+  }, []);
+
+  const generateDemoInsights = () => ({
+    predictions: [
+      { metric: 'Cost Optimization', current: 87, predicted: 92, confidence: 94 },
+      { metric: 'Performance', current: 89, predicted: 91, confidence: 88 },
+      { metric: 'Resource Usage', current: 76, predicted: 82, confidence: 91 },
+      { metric: 'Security Score', current: 95, predicted: 97, confidence: 96 }
+    ],
+    trends: Array.from({ length: 12 }, (_, i) => ({
+      month: new Date(2024, i).toLocaleDateString('en-US', { month: 'short' }),
+      savings: Math.random() * 20 + 10,
+      efficiency: Math.random() * 15 + 80,
+      prediction: Math.random() * 25 + 15
+    })),
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
     recommendations: [
       {
         title: 'Optimize Compute Resources',
@@ -115,6 +157,7 @@ function EnhancedAIInsights() {
         severity: Math.random() * 100
       }))
     }
+<<<<<<< HEAD
     };
     console.log('AI Insights Demo Data:', demoData);
     return demoData;
@@ -157,6 +200,9 @@ function EnhancedAIInsights() {
     const interval = setInterval(fetchAIInsights, 60000); // Refresh every minute
     return () => clearInterval(interval);
   }, []);
+=======
+  });
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
   if (loading) {
     return (
@@ -176,7 +222,11 @@ function EnhancedAIInsights() {
     <Box>
       {/* AI Predictions Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
+<<<<<<< HEAD
         {(insights?.predictions || []).map((pred, index) => (
+=======
+        {insights.predictions.map((pred, index) => (
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
           <Grid item xs={12} sm={6} md={3} key={index}>
             <AICard>
               <CardContent sx={{ p: 2.5 }}>
@@ -233,12 +283,17 @@ function EnhancedAIInsights() {
                   sx={{ ml: 2 }}
                 />
               </Box>
+<<<<<<< HEAD
               <Box sx={{ height: 300, border: '1px solid red', bgcolor: 'rgba(255,0,0,0.1)' }}>
                 <ResponsiveContainer width="100%" height="100%">
                 <AreaChart 
                   data={simpleTestData}
                   margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
                 >
+=======
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={insights.trends}>
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                   <defs>
                     <linearGradient id="savingsGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.3}/>
@@ -263,6 +318,7 @@ function EnhancedAIInsights() {
                   <Area
                     type="monotone"
                     dataKey="savings"
+<<<<<<< HEAD
                     stroke="#8884d8"
                     fill="#8884d8"
                     name="Test Savings"
@@ -270,6 +326,25 @@ function EnhancedAIInsights() {
                 </AreaChart>
               </ResponsiveContainer>
               </Box>
+=======
+                    stroke={theme.palette.primary.main}
+                    fillOpacity={1}
+                    fill="url(#savingsGradient)"
+                    strokeWidth={2}
+                    name="Current Savings %"
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="prediction"
+                    stroke={theme.palette.secondary.main}
+                    fill="url(#predictionGradient)"
+                    strokeWidth={3}
+                    strokeDasharray="5 5"
+                    name="AI Prediction %"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
             </CardContent>
           </AICard>
         </Grid>
@@ -284,7 +359,11 @@ function EnhancedAIInsights() {
                   AI Recommendations
                 </Typography>
               </Box>
+<<<<<<< HEAD
               {(insights?.recommendations || []).map((rec, index) => (
+=======
+              {insights.recommendations.map((rec, index) => (
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                 <Box key={index} sx={{ mb: 3, p: 2, bgcolor: alpha(theme.palette.background.paper, 0.5), borderRadius: 2 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
                     <Typography variant="subtitle2" fontWeight="bold">
@@ -332,28 +411,45 @@ function EnhancedAIInsights() {
                 </Box>
                 <Box sx={{ display: 'flex', gap: 2 }}>
                   <Chip 
+<<<<<<< HEAD
                     label={`${insights?.anomalies?.detected || 0} detected`} 
+=======
+                    label={`${insights.anomalies.detected} detected`} 
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                     color="warning" 
                     variant="outlined"
                   />
                   <Chip 
+<<<<<<< HEAD
                     label={`${insights?.anomalies?.resolved || 0} resolved`} 
+=======
+                    label={`${insights.anomalies.resolved} resolved`} 
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                     color="success" 
                     variant="outlined"
                   />
                   <Chip 
+<<<<<<< HEAD
                     label={`${insights?.anomalies?.critical || 0} critical`} 
+=======
+                    label={`${insights.anomalies.critical} critical`} 
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                     color="error" 
                     variant="outlined"
                   />
                 </Box>
               </Box>
+<<<<<<< HEAD
               <Box sx={{ height: 200, border: '1px solid blue', bgcolor: 'rgba(0,0,255,0.1)' }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart 
                     data={insights?.anomalies?.trend || []}
                     margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
                   >
+=======
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={insights.anomalies.trend}>
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                   <CartesianGrid strokeDasharray="3 3" stroke={alpha(theme.palette.divider, 0.3)} />
                   <XAxis 
                     dataKey="hour" 
@@ -377,8 +473,12 @@ function EnhancedAIInsights() {
                     name="Anomalies"
                   />
                 </BarChart>
+<<<<<<< HEAD
                 </ResponsiveContainer>
               </Box>
+=======
+              </ResponsiveContainer>
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
             </CardContent>
           </AICard>
         </Grid>

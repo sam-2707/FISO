@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
+<<<<<<< HEAD
 import OperationsTab from './OperationsTab';
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 import {
   Box,
   Container,
@@ -87,9 +90,14 @@ import {
   DataUsageOutlined
 } from '@mui/icons-material';
 import { keyframes, styled } from '@mui/material/styles';
+<<<<<<< HEAD
 import EnhancedAIInsights from './AI/EnhancedAIInsightsFixed';
 import AdvancedAIChatbot from './AI/AdvancedAIChatbot';
 import OperationalAutoML from './AI/OperationalAutoML';
+=======
+import EnhancedAIInsights from './AI/EnhancedAIInsights';
+import EnhancedChatbot from './AI/EnhancedChatbot';
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
 // Animations
 const fadeIn = keyframes`
@@ -164,6 +172,7 @@ function ModernDashboard() {
   const theme = useTheme();
   const { mode, toggleMode } = useThemeMode();
   const [activeTab, setActiveTab] = useState(0);
+<<<<<<< HEAD
   const [metrics, setMetrics] = useState({
     system: {
       cost_optimization: 0,
@@ -173,6 +182,9 @@ function ModernDashboard() {
     },
     providers: []
   });
+=======
+  const [metrics, setMetrics] = useState({});
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
   const [realTimeData, setRealTimeData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [animated, setAnimated] = useState(false);
@@ -183,6 +195,7 @@ function ModernDashboard() {
     return () => clearTimeout(timer);
   }, []);
 
+<<<<<<< HEAD
   // Initialize with realistic data immediately
   useEffect(() => {
     const initialMetrics = generateRealisticMetrics();
@@ -191,6 +204,8 @@ function ModernDashboard() {
     setRealTimeData(initialData);
   }, []);
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
   // Fetch real-time data
   useEffect(() => {
     const fetchData = async () => {
@@ -258,10 +273,13 @@ function ModernDashboard() {
       const weekendMultiplier = time.getDay() === 0 || time.getDay() === 6 ? 0.7 : 1.0;
       
       return {
+<<<<<<< HEAD
         time: time.toLocaleTimeString('en-US', { 
           hour: '2-digit', 
           minute: '2-digit' 
         }),
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
         timestamp: time.toLocaleTimeString('en-US', { 
           hour: '2-digit', 
           minute: '2-digit' 
@@ -289,6 +307,7 @@ function ModernDashboard() {
     ]
   });
 
+<<<<<<< HEAD
   // Helper function to safely get provider data
   const getProviderData = () => {
     if (metrics.providers && Array.isArray(metrics.providers) && metrics.providers.length > 0) {
@@ -297,6 +316,8 @@ function ModernDashboard() {
     return generateRealisticMetrics().providers;
   };
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
   const providerColors = {
     aws: '#FF9900',
     azure: '#0078D4', 
@@ -305,8 +326,11 @@ function ModernDashboard() {
     performance: '#9C27B0'
   };
 
+<<<<<<< HEAD
   const pieChartColors = ['#FF9900', '#0078D4', '#4285F4', '#00C49F'];
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
       return (
@@ -338,7 +362,10 @@ function ModernDashboard() {
 
   const tabData = [
     { label: 'Overview', icon: <DashboardOutlined /> },
+<<<<<<< HEAD
     { label: 'Operations', icon: <SettingsOutlined /> },
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
     { label: 'AI Insights', icon: <InsightsOutlined /> },
     { label: 'AI Chatbot', icon: <SmartToyOutlined /> },
     { label: 'Predictions', icon: <TimelineOutlined /> },
@@ -431,10 +458,14 @@ function ModernDashboard() {
                 />
               </Box>
               <ResponsiveContainer width="100%" height={320}>
+<<<<<<< HEAD
                 <ComposedChart 
                   data={realTimeData}
                   margin={{ top: 10, right: 30, left: 20, bottom: 5 }}
                 >
+=======
+                <ComposedChart data={realTimeData}>
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                   <defs>
                     <linearGradient id="awsGradient" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={providerColors.aws} stopOpacity={0.3}/>
@@ -512,6 +543,7 @@ function ModernDashboard() {
                 Provider Distribution
               </Typography>
               <ResponsiveContainer width="100%" height={280}>
+<<<<<<< HEAD
                 <PieChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                   <Pie
                     data={getProviderData()}
@@ -528,11 +560,28 @@ function ModernDashboard() {
                       <Cell 
                         key={`cell-${index}`} 
                         fill={pieChartColors[index % pieChartColors.length]} 
+=======
+                <PieChart>
+                  <Pie
+                    data={metrics.providers || generateRealisticMetrics().providers}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={100}
+                    paddingAngle={5}
+                    dataKey="market_share"
+                  >
+                    {(metrics.providers || generateRealisticMetrics().providers).map((entry, index) => (
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={Object.values(providerColors)[index]} 
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                       />
                     ))}
                   </Pie>
                   <Tooltip 
                     formatter={(value) => [`${value}%`, 'Market Share']}
+<<<<<<< HEAD
                     contentStyle={{
                       backgroundColor: 'rgba(0, 0, 0, 0.8)',
                       border: 'none',
@@ -544,6 +593,14 @@ function ModernDashboard() {
               </ResponsiveContainer>
               <Box sx={{ mt: 2 }}>
                 {getProviderData().map((provider, index) => (
+=======
+                  />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+              <Box sx={{ mt: 2 }}>
+                {(metrics.providers || generateRealisticMetrics().providers).map((provider, index) => (
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
                   <Box key={provider.name} sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">{provider.name}</Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1340,6 +1397,7 @@ function ModernDashboard() {
           )}
           
           {activeTab === 0 && renderOverviewTab()}
+<<<<<<< HEAD
           {activeTab === 1 && <OperationsTab />}
           
           {activeTab === 2 && <EnhancedAIInsights />}
@@ -1351,6 +1409,18 @@ function ModernDashboard() {
           {activeTab === 7 && renderReportsTab()}
           {activeTab === 8 && renderMetricsTab()}
           {activeTab === 9 && renderIntegrationTab()}
+=======
+          
+          {activeTab === 1 && <EnhancedAIInsights />}
+          {activeTab === 2 && <EnhancedChatbot />}
+          
+          {activeTab === 3 && renderPredictionsTab()}
+          {activeTab === 4 && renderAnomaliesTab()}
+          {activeTab === 5 && renderAutoMLTab()}
+          {activeTab === 6 && renderReportsTab()}
+          {activeTab === 7 && renderMetricsTab()}
+          {activeTab === 8 && renderIntegrationTab()}
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
         </Box>
       </Container>
     </Box>

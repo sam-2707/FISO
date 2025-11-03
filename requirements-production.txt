@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FISO Production Requirements - Enterprise Grade
 # Core web framework - FastAPI for high performance
 fastapi==0.104.1
@@ -5,18 +6,25 @@ uvicorn[standard]==0.24.0
 pydantic==2.5.0
 
 # Legacy Flask support for existing endpoints
+=======
+# FISO Production Requirements (cleaned)
+# Core web framework
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 flask==2.3.3
 flask-cors==4.0.0
 waitress==2.1.2
 werkzeug==2.3.7
 flask-socketio==5.3.2
 
+<<<<<<< HEAD
 # Database and caching
 psycopg2-binary==2.9.9
 redis==5.0.1
 sqlalchemy==2.0.23
 alembic==1.12.1
 
+=======
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 # Data processing and analysis
 pandas==2.1.1
 numpy==1.24.3
@@ -28,14 +36,20 @@ plotly==5.17.0
 # Time series forecasting
 prophet==1.1.4
 
+<<<<<<< HEAD
 # HTTP requests and async
 requests==2.31.0
 aiohttp==3.9.1
 httpx==0.25.2
+=======
+# HTTP requests
+requests==2.31.0
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
 # Environment and configuration
 python-dotenv==1.0.0
 
+<<<<<<< HEAD
 # System monitoring and logging
 psutil==5.9.5
 structlog==23.2.0
@@ -63,6 +77,18 @@ pytest==7.4.3
 pytest-asyncio==0.21.1
 
 # PDF/reporting library
+=======
+# System monitoring
+psutil==5.9.5
+
+# Cloud integrations and security
+boto3==1.28.0
+
+# JWT library required by security module
+PyJWT==2.8.0
+
+# PDF/reporting library (optional)
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 reportlab==4.0.0
 
 # JSON handling
@@ -71,4 +97,13 @@ ujson==5.8.0
 # Date/time handling
 python-dateutil==2.8.2
 
+<<<<<<< HEAD
+=======
+# Logging
+colorlog==6.7.0
+
+# Development and debugging
+python-multipart==0.0.6
+
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 # End of requirements
