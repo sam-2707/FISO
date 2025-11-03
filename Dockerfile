@@ -10,8 +10,13 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements first for better caching
+<<<<<<< HEAD
+COPY requirements-minimal.txt .
+RUN pip install --no-cache-dir -r requirements-minimal.txt
+=======
 COPY requirements-enterprise.txt .
 RUN pip install --no-cache-dir -r requirements-enterprise.txt
+>>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
 # Copy application code
 COPY . .
