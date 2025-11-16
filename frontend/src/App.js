@@ -1,13 +1,12 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeContextProvider } from './contexts/ThemeContext';
+import { AuthProvider } from './contexts/AuthContext';
+import AuthWrapper from './components/AuthWrapper';
 import ModernDashboard from './components/ModernDashboard';
 import Dashboard from './components/Dashboard/Dashboard';
 import CloudDashboard from './components/CloudDashboard';
 import IndustryOperationsDashboard from './components/IndustryOperationsDashboard';
-import OperationsTab from './components/OperationsTab';
-import ChartDebugTest from './components/ChartDebugTest';
-import ChartTest from './components/ChartTest';
 import ErrorBoundary from './components/ErrorBoundary';
 import NotificationProvider from './components/NotificationProvider';
 import './styles/atharman-theme.css';
@@ -17,22 +16,25 @@ function App() {
     <ErrorBoundary>
       <NotificationProvider>
         <ThemeContextProvider>
-          <Router>
-            <div className="App">
-              <Routes>
-                <Route path="/" element={<ModernDashboard />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/modern" element={<ModernDashboard />} />
-                <Route path="/cloud" element={<CloudDashboard />} />
-                <Route path="/operations" element={<IndustryOperationsDashboard />} />
-                <Route path="/operational" element={<CloudDashboard />} />
-              </Routes>
-            </div>
-          </Router>
+          <AuthProvider>
+            <Router>
+              <div className="App">
+                <Routes>
+                  <Route path="/" element={<AuthWrapper />} />
+                  <Route path="/dashboard" element={<AuthWrapper />} />
+                  <Route path="/modern" element={<AuthWrapper />} />
+                  <Route path="/legacy-dashboard" element={<Dashboard />} />
+                  <Route path="/cloud" element={<CloudDashboard />} />
+                  <Route path="/operations" element={<IndustryOperationsDashboard />} />
+                </Routes>
+              </div>
+            </Router>
+          </AuthProvider>
         </ThemeContextProvider>
       </NotificationProvider>
     </ErrorBoundary>
   );
 }
+
 
 export default App;

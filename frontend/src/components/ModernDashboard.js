@@ -34,6 +34,7 @@ import {
   alpha
 } from '@mui/material';
 import { useThemeMode } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
 import {
   Area,
   AreaChart,
@@ -82,12 +83,13 @@ import {
   StorageOutlined,
   CloudSyncOutlined,
   SecurityOutlined,
-
+  LogoutOutlined,
   DataUsageOutlined
 } from '@mui/icons-material';
 import { keyframes, styled } from '@mui/material/styles';
 import EnhancedAIInsights from './AI/EnhancedAIInsights';
 import EnhancedChatbot from './AI/EnhancedChatbot';
+import OperationsTab from './OperationsTab';
 
 // Animations
 const fadeIn = keyframes`
@@ -161,8 +163,9 @@ const SimpleIcon = styled(Avatar)(({ theme }) => ({
 function ModernDashboard() {
   const theme = useTheme();
   const { mode, toggleMode } = useThemeMode();
+  const { logout, user } = useAuth();
   const [activeTab, setActiveTab] = useState(0);
-  const [metrics, setMetrics] = useState({});
+  const [metrics, setMetrics] = useState({ providers: [] });
   const [realTimeData, setRealTimeData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [animated, setAnimated] = useState(false);
@@ -205,7 +208,8 @@ function ModernDashboard() {
         // Process provider comparison
         if (providersRes.status === 'fulfilled' && providersRes.value.ok) {
           const providersData = await providersRes.value.json();
-          setMetrics(prev => ({ ...prev, providers: providersData }));
+          // Extract the providers array from the response object
+          setMetrics(prev => ({ ...prev, providers: providersData.providers || [] }));
         }
 
         // Process AI predictions
@@ -308,6 +312,7 @@ function ModernDashboard() {
     { label: 'Overview', icon: <DashboardOutlined /> },
     { label: 'AI Insights', icon: <InsightsOutlined /> },
     { label: 'AI Chatbot', icon: <SmartToyOutlined /> },
+    { label: 'Operations', icon: <SettingsOutlined /> },
     { label: 'Predictions', icon: <TimelineOutlined /> },
     { label: 'Anomalies', icon: <BugReportOutlined /> },
     { label: 'AutoML', icon: <BuildOutlined /> },
@@ -478,7 +483,9 @@ function ModernDashboard() {
               <ResponsiveContainer width="100%" height={280}>
                 <PieChart>
                   <Pie
-                    data={metrics.providers || generateRealisticMetrics().providers}
+                    data={Array.isArray(metrics.providers) && metrics.providers.length > 0 
+                      ? metrics.providers 
+                      : generateRealisticMetrics().providers}
                     cx="50%"
                     cy="50%"
                     innerRadius={60}
@@ -486,7 +493,9 @@ function ModernDashboard() {
                     paddingAngle={5}
                     dataKey="market_share"
                   >
-                    {(metrics.providers || generateRealisticMetrics().providers).map((entry, index) => (
+                    {(Array.isArray(metrics.providers) && metrics.providers.length > 0 
+                      ? metrics.providers 
+                      : generateRealisticMetrics().providers).map((entry, index) => (
                       <Cell 
                         key={`cell-${index}`} 
                         fill={Object.values(providerColors)[index]} 
@@ -500,7 +509,9 @@ function ModernDashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <Box sx={{ mt: 2 }}>
-                {(metrics.providers || generateRealisticMetrics().providers).map((provider, index) => (
+                {(Array.isArray(metrics.providers) && metrics.providers.length > 0 
+                  ? metrics.providers 
+                  : generateRealisticMetrics().providers).map((provider, index) => (
                   <Box key={provider.name} sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
                     <Typography variant="body2">{provider.name}</Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1250,6 +1261,22 @@ function ModernDashboard() {
                   label={mode === 'dark' ? "Dark Mode" : "Light Mode"}
                 />
               </FormGroup>
+              <Button
+                variant="outlined"
+                startIcon={<LogoutOutlined />}
+                onClick={logout}
+                sx={{ 
+                  textTransform: 'none',
+                  borderColor: alpha(theme.palette.primary.main, 0.3),
+                  color: theme.palette.primary.main,
+                  '&:hover': {
+                    borderColor: theme.palette.primary.main,
+                    backgroundColor: alpha(theme.palette.primary.main, 0.1)
+                  }
+                }}
+              >
+                Logout
+              </Button>
             </Box>
           </Box>
         </Fade>
@@ -1300,13 +1327,14 @@ function ModernDashboard() {
           
           {activeTab === 1 && <EnhancedAIInsights />}
           {activeTab === 2 && <EnhancedChatbot />}
+          {activeTab === 3 && <OperationsTab />}
           
-          {activeTab === 3 && renderPredictionsTab()}
-          {activeTab === 4 && renderAnomaliesTab()}
-          {activeTab === 5 && renderAutoMLTab()}
-          {activeTab === 6 && renderReportsTab()}
-          {activeTab === 7 && renderMetricsTab()}
-          {activeTab === 8 && renderIntegrationTab()}
+          {activeTab === 4 && renderPredictionsTab()}
+          {activeTab === 5 && renderAnomaliesTab()}
+          {activeTab === 6 && renderAutoMLTab()}
+          {activeTab === 7 && renderReportsTab()}
+          {activeTab === 8 && renderMetricsTab()}
+          {activeTab === 9 && renderIntegrationTab()}
         </Box>
       </Container>
     </Box>

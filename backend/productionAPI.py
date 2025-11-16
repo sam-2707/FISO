@@ -16,7 +16,7 @@ import json
 
 # Import our real services
 sys.path.append(os.path.dirname(__file__))
-from realMLService import get_ml_predictor, predict_costs
+from services.realMLService import RealMLCostPredictor
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 # Create Flask app and blueprint
@@ -40,7 +40,7 @@ def init_services():
     
     try:
         # Initialize ML predictor
-        ml_predictor = get_ml_predictor()
+        ml_predictor = RealMLCostPredictor()
         logger.info("✅ ML Predictor initialized")
         
         # Try to initialize cloud provider service (Node.js service)

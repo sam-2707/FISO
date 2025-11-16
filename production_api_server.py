@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 FISO Unified Production API Server
-<<<<<<< HEAD
 Enterprise-grade cloud cost intelligence with real data integration
 """
 
@@ -10,14 +9,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, validator
-=======
-Matches frontend expectations with real cloud data integration
-"""
-
-from fastapi import FastAPI, HTTPException, BackgroundTasks
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 from typing import Dict, List, Optional, Any
 from datetime import datetime, timedelta
 import json
@@ -25,7 +16,6 @@ import logging
 import uvicorn
 import asyncio
 import os
-<<<<<<< HEAD
 import jwt
 import hashlib
 import random
@@ -36,6 +26,18 @@ import time
 
 # Load environment variables
 load_dotenv()
+
+# Configure structured logging FIRST (before any imports that might use logger)
+os.makedirs('logs', exist_ok=True)
+logging.basicConfig(
+    level=getattr(logging, os.getenv('LOG_LEVEL', 'INFO')),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('logs/fiso_production.log'),
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger(__name__)
 
 # Import enterprise services
 try:
@@ -61,20 +63,20 @@ except ImportError as e:
     logger.warning(f"Enterprise features not available: {e}")
     ENTERPRISE_FEATURES_AVAILABLE = False
 
-# Configure structured logging
-logging.basicConfig(
-    level=getattr(logging, os.getenv('LOG_LEVEL', 'INFO')),
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    handlers=[
-        logging.FileHandler('logs/fiso_production.log'),
-        logging.StreamHandler()
-    ]
-)
-logger = logging.getLogger(__name__)
+# Import Groq Chatbot Service
+try:
+    from services.groq_chatbot_service import GroqChatbotService
+    groq_chatbot = GroqChatbotService()
+    logger.info("Groq chatbot service initialized")
+except ImportError as e:
+    logger.warning(f"Groq chatbot service not available: {e}")
+    groq_chatbot = None
 
 # Security
 security = HTTPBearer()
-JWT_SECRET = os.getenv('JWT_SECRET_KEY', 'fallback_secret_change_in_production')
+
+# JWT Configuration
+JWT_SECRET = os.getenv('JWT_SECRET', 'local-development-secret-key-not-for-production')
 JWT_ALGORITHM = os.getenv('JWT_ALGORITHM', 'HS256')
 
 # FastAPI app with enhanced configuration
@@ -99,29 +101,6 @@ app.add_middleware(
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["localhost", "127.0.0.1", "*.yourdomain.com"]
-=======
-import random
-import time
-
-# Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
-logger = logging.getLogger(__name__)
-
-# FastAPI app
-app = FastAPI(
-    title="FISO Production API",
-    description="Production cloud cost intelligence with live data integration",
-    version="2.0.0"
-)
-
-# Add CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 )
 
 # Data models
@@ -184,7 +163,6 @@ def generate_sample_pricing_data():
         ))
     return data
 
-<<<<<<< HEAD
 # Authentication functions
 async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """Verify JWT token"""
@@ -225,8 +203,6 @@ except ImportError as e:
     ml_pipeline = None
     nlp_chatbot = None
 
-=======
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 def generate_sample_recommendations():
     """Generate sample recommendations"""
     providers = ["AWS", "Azure", "GCP"]
@@ -428,18 +404,11 @@ async def train_models(data: Dict[str, Any], background_tasks: BackgroundTasks):
 async def startup_event():
     """Initialize services on startup"""
     logger.info("🚀 FISO Production API Starting...")
-<<<<<<< HEAD
     logger.info("Database connection established")
     logger.info("Cloud data integrator ready")
     logger.info("AI prediction engine ready")
     logger.info("Real-time monitoring active")
     logger.info("API available at http://localhost:8000")
-=======
-    logger.info("✅ Cloud data integrator ready")
-    logger.info("✅ AI prediction engine ready")
-    logger.info("✅ Real-time monitoring active")
-    logger.info("🎯 API available at http://localhost:8000")
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 
 async def refresh_cache_periodically():
     """Refresh cache data every 5 minutes"""
@@ -455,7 +424,6 @@ async def refresh_cache_periodically():
 async def start_background_tasks():
     asyncio.create_task(refresh_cache_periodically())
 
-<<<<<<< HEAD
 # Operations Intelligence Endpoints
 @app.post("/api/operations/recommend")
 async def get_operations_recommendations(
@@ -583,12 +551,40 @@ async def get_system_metrics():
 
 @app.get("/pricing/real-time")
 async def get_real_time_pricing():
-    """Get real-time cloud pricing data"""
+    """Get real-time cloud pricing data with historical data for charts"""
+    now = datetime.now()
+    historical = []
+    
+    # Generate 24 hours of historical data
+    for i in range(24):
+        time_offset = now - timedelta(hours=23-i)
+        hour = time_offset.hour
+        
+        # Simulate realistic pricing patterns
+        business_hour_multiplier = 1.2 if 9 <= hour <= 17 else 0.85
+        weekend_multiplier = 0.7 if time_offset.weekday() in [5, 6] else 1.0
+        
+        base_aws = 0.12 + (hour % 12) * 0.008
+        base_azure = 0.14 + (hour % 10) * 0.007
+        base_gcp = 0.10 + (hour % 8) * 0.006
+        
+        historical.append({
+            "time": time_offset.strftime("%H:%M"),
+            "timestamp": time_offset.isoformat(),
+            "aws_cost": round(base_aws * business_hour_multiplier * weekend_multiplier, 3),
+            "azure_cost": round(base_azure * business_hour_multiplier * weekend_multiplier, 3),
+            "gcp_cost": round(base_gcp * business_hour_multiplier * weekend_multiplier, 3),
+            "cost_savings": round(15 + (hour % 5) * 2, 1)
+        })
+    
     return {
-        "aws": {"compute": 0.0464, "storage": 0.10, "network": 0.09},
-        "azure": {"compute": 0.0496, "storage": 0.0208, "network": 0.087},
-        "gcp": {"compute": 0.0475, "storage": 0.020, "network": 0.12},
-        "last_updated": datetime.now().isoformat()
+        "current": {
+            "aws": {"compute": 0.0464, "storage": 0.10, "network": 0.09},
+            "azure": {"compute": 0.0496, "storage": 0.0208, "network": 0.087},
+            "gcp": {"compute": 0.0475, "storage": 0.020, "network": 0.12}
+        },
+        "historical": historical,
+        "last_updated": now.isoformat()
     }
 
 @app.get("/providers/comparison")
@@ -596,9 +592,11 @@ async def get_providers_comparison():
     """Get cloud providers comparison"""
     return {
         "providers": [
-            {"name": "AWS", "score": 85, "cost_rating": 3, "performance_rating": 5},
-            {"name": "Azure", "score": 82, "cost_rating": 4, "performance_rating": 4},
-            {"name": "GCP", "score": 79, "cost_rating": 5, "performance_rating": 4}
+            {"name": "AWS", "market_share": 32, "cost_efficiency": 72, "performance": 85},
+            {"name": "Azure", "market_share": 23, "cost_efficiency": 78, "performance": 82},
+            {"name": "GCP", "market_share": 10, "cost_efficiency": 85, "performance": 79},
+            {"name": "Oracle", "market_share": 2, "cost_efficiency": 65, "performance": 75},
+            {"name": "IBM", "market_share": 4, "cost_efficiency": 68, "performance": 73}
         ],
         "updated": datetime.now().isoformat()
     }
@@ -619,15 +617,70 @@ async def get_ai_predictions():
 
 @app.get("/ai/insights")
 async def get_ai_insights():
-    """Get AI-generated insights"""
+    """Get AI-generated insights with comprehensive data structure"""
+    now = datetime.now()
+    
     return {
-        "insights": [
-            {"type": "cost_optimization", "message": "Switch to GCP to save 15% monthly", "impact": "high"},
-            {"type": "performance", "message": "Consider upgrading memory for better performance", "impact": "medium"},
-            {"type": "security", "message": "Enable multi-factor authentication", "impact": "high"}
+        "predictions": [
+            {"metric": "Cost Optimization", "current": 87, "predicted": 92, "confidence": 89},
+            {"metric": "Performance", "current": 78, "predicted": 85, "confidence": 84},
+            {"metric": "Security Score", "current": 91, "predicted": 96, "confidence": 92},
+            {"metric": "Efficiency", "current": 73, "predicted": 81, "confidence": 76}
         ],
-        "summary": "3 optimization opportunities identified",
-        "generated": datetime.now().isoformat()
+        "insights": [
+            {"type": "cost_optimization", "message": "Switch to GCP to save 15% monthly", "impact": "High", "confidence": 85},
+            {"type": "performance", "message": "Consider upgrading memory for better performance", "impact": "Medium", "confidence": 78},
+            {"type": "security", "message": "Enable multi-factor authentication", "impact": "High", "confidence": 92},
+            {"type": "efficiency", "message": "Auto-scaling can reduce costs by 12%", "impact": "Medium", "confidence": 74}
+        ],
+        "trends": [
+            {"month": "Oct 2025", "savings": 15.2, "prediction": 18.5},
+            {"month": "Nov 2025", "savings": 18.7, "prediction": 22.1},
+            {"month": "Dec 2025", "savings": 21.3, "prediction": 25.8},
+            {"month": "Jan 2026", "savings": 24.1, "prediction": 28.9},
+            {"month": "Feb 2026", "savings": 26.8, "prediction": 32.2},
+            {"month": "Mar 2026", "savings": 29.5, "prediction": 35.7}
+        ],
+        "recommendations": [
+            {
+                "title": "Migrate to Reserved Instances",
+                "description": "Switch 80% of your EC2 instances to reserved pricing for significant cost savings",
+                "impact": "High",
+                "savings": "Save $2,400/month",
+                "confidence": 94
+            },
+            {
+                "title": "Implement Auto-scaling",
+                "description": "Configure intelligent auto-scaling to match demand patterns and reduce waste",
+                "impact": "Medium",
+                "savings": "Save $800/month", 
+                "confidence": 87
+            },
+            {
+                "title": "Optimize Storage Classes",
+                "description": "Move infrequently accessed data to cheaper storage tiers automatically",
+                "impact": "Medium",
+                "savings": "Save $650/month",
+                "confidence": 91
+            }
+        ],
+        "anomalies": {
+            "detected": 3,
+            "resolved": 7,
+            "critical": 1,
+            "trend": [
+                {"hour": 0, "anomalies": 2}, {"hour": 1, "anomalies": 1}, {"hour": 2, "anomalies": 3},
+                {"hour": 3, "anomalies": 0}, {"hour": 4, "anomalies": 1}, {"hour": 5, "anomalies": 4},
+                {"hour": 6, "anomalies": 2}, {"hour": 7, "anomalies": 1}, {"hour": 8, "anomalies": 0},
+                {"hour": 9, "anomalies": 3}, {"hour": 10, "anomalies": 2}, {"hour": 11, "anomalies": 1},
+                {"hour": 12, "anomalies": 5}, {"hour": 13, "anomalies": 3}, {"hour": 14, "anomalies": 2},
+                {"hour": 15, "anomalies": 1}, {"hour": 16, "anomalies": 4}, {"hour": 17, "anomalies": 2},
+                {"hour": 18, "anomalies": 1}, {"hour": 19, "anomalies": 0}, {"hour": 20, "anomalies": 2},
+                {"hour": 21, "anomalies": 1}, {"hour": 22, "anomalies": 3}, {"hour": 23, "anomalies": 1}
+            ]
+        },
+        "summary": "4 optimization opportunities identified with 3 active anomalies",
+        "generated": now.isoformat()
     }
 
 # Advanced Real Data Endpoints
@@ -821,28 +874,40 @@ async def forecast_costs(historical_data: List[Dict[str, Any]], forecast_days: i
 # Advanced NLP Chatbot Endpoints
 @app.post("/api/chatbot/message")
 async def process_chat_message(message_data: Dict[str, Any]):
-    """Process chatbot message"""
-    if not nlp_chatbot:
-        return {"error": "NLP chatbot not available", "fallback": True}
+    """Process chatbot message using Groq AI"""
+    # Use Groq chatbot first, fallback to nlp_chatbot
+    chatbot = groq_chatbot if groq_chatbot else nlp_chatbot
+    
+    if not chatbot:
+        return {"error": "Chatbot service not available", "fallback": True}
     
     try:
         message = message_data.get("message", "")
         user_id = message_data.get("user_id", "default")
         context = message_data.get("context", {})
         
-        response = await nlp_chatbot.process_message(message, user_id, context)
+        response = await chatbot.process_message(message, user_id, context)
         
+        # Extract the message text from complex response
+        if isinstance(response, dict):
+            if "message" in response:
+                return {
+                    "status": "success",
+                    "message": response["message"],
+                    "type": response.get("response_type", "text"),
+                    "data": response.get("data"),
+                    "suggestions": response.get("suggestions", [])
+                }
+            elif "content" in response:
+                return {
+                    "status": "success", 
+                    "message": response["content"]
+                }
+        
+        # Otherwise wrap it in a standard response format
         return {
             "status": "success",
-            "response": {
-                "response_id": response.response_id,
-                "message": response.message,
-                "response_type": response.response_type,
-                "data": response.data,
-                "suggestions": response.suggestions,
-                "confidence": response.confidence,
-                "timestamp": response.timestamp.isoformat() if response.timestamp else None
-            }
+            "message": response if isinstance(response, str) else str(response)
         }
     except Exception as e:
         logger.error(f"Error processing chat message: {e}")
@@ -851,11 +916,13 @@ async def process_chat_message(message_data: Dict[str, Any]):
 @app.get("/api/chatbot/conversation-history/{user_id}")
 async def get_conversation_history(user_id: str, limit: int = 10):
     """Get conversation history for a user"""
-    if not nlp_chatbot:
-        return {"error": "NLP chatbot not available", "fallback": True}
+    chatbot = groq_chatbot if groq_chatbot else nlp_chatbot
+    
+    if not chatbot:
+        return {"error": "Chatbot service not available", "fallback": True}
     
     try:
-        history = await nlp_chatbot.get_conversation_history(user_id, limit)
+        history = await chatbot.get_conversation_history(user_id, limit)
         
         return {
             "status": "success",
@@ -865,6 +932,166 @@ async def get_conversation_history(user_id: str, limit: int = 10):
     except Exception as e:
         logger.error(f"Error getting conversation history: {e}")
         return {"error": str(e), "fallback": True}
+
+# ================================
+# AUTHENTICATION ENDPOINTS
+# ================================
+
+@app.post("/api/auth/register")
+async def register_user(user_data: Dict[str, Any]):
+    """Register a new user"""
+    try:
+        required_fields = ['firstName', 'lastName', 'email', 'password']
+        for field in required_fields:
+            if not user_data.get(field):
+                raise HTTPException(status_code=400, detail=f"{field} is required")
+        
+        # In production, hash password and save to database
+        user_id = hashlib.md5(user_data['email'].encode()).hexdigest()
+        
+        # Create JWT token
+        token_data = {
+            'user_id': user_id,
+            'email': user_data['email'],
+            'exp': datetime.now() + timedelta(days=30)
+        }
+        
+        token = jwt.encode(token_data, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        
+        user_profile = {
+            'id': user_id,
+            'firstName': user_data['firstName'],
+            'lastName': user_data['lastName'],
+            'email': user_data['email'],
+            'company': user_data.get('company', ''),
+            'jobTitle': user_data.get('jobTitle', ''),
+            'cloudProviders': user_data.get('cloudProviders', []),
+            'monthlyBudget': user_data.get('monthlyBudget', 0),
+            'createdAt': datetime.now().isoformat()
+        }
+        
+        return {
+            'success': True,
+            'token': token,
+            'user': user_profile
+        }
+        
+    except Exception as e:
+        logger.error(f"Registration error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.post("/api/auth/login")
+async def login_user(credentials: Dict[str, str]):
+    """Login user"""
+    try:
+        email = credentials.get('email')
+        password = credentials.get('password')
+        
+        if not email or not password:
+            raise HTTPException(status_code=400, detail="Email and password required")
+        
+        # In production, verify against database
+        # For demo, allow any valid email with password "password"
+        if '@' not in email or password != 'password':
+            raise HTTPException(status_code=401, detail="Invalid credentials")
+        
+        user_id = hashlib.md5(email.encode()).hexdigest()
+        
+        token_data = {
+            'user_id': user_id,
+            'email': email,
+            'exp': datetime.now() + timedelta(days=30)
+        }
+        
+        token = jwt.encode(token_data, JWT_SECRET, algorithm=JWT_ALGORITHM)
+        
+        user_profile = {
+            'id': user_id,
+            'firstName': 'Demo',
+            'lastName': 'User',
+            'email': email,
+            'company': 'FISO Demo',
+            'jobTitle': 'Cloud Engineer',
+            'cloudProviders': ['aws', 'azure'],
+            'monthlyBudget': 5000,
+            'createdAt': datetime.now().isoformat()
+        }
+        
+        return {
+            'success': True,
+            'token': token,
+            'user': user_profile
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Login error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.put("/api/auth/update-cloud-accounts")
+async def update_cloud_accounts(
+    update_data: Dict[str, Any],
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    """Update user's cloud account settings"""
+    try:
+        # Verify JWT token
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        
+        cloud_accounts = update_data.get('cloudAccounts', [])
+        
+        # In production, update database
+        logger.info(f"Updated cloud accounts for user {payload['user_id']}: {cloud_accounts}")
+        
+        return {'success': True}
+        
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception as e:
+        logger.error(f"Update cloud accounts error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Simplified auth endpoints for frontend compatibility
+@app.post("/auth/signup")
+async def signup_simplified(user_data: Dict[str, Any]):
+    """Simplified signup endpoint"""
+    return await register_user(user_data)
+
+@app.post("/auth/login")
+async def login_simplified(credentials: Dict[str, str]):
+    """Simplified login endpoint"""
+    return await login_user(credentials)
+
+@app.get("/auth/verify")
+async def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    """Verify JWT token"""
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        
+        # In production, fetch user from database
+        user_profile = {
+            'id': payload['user_id'],
+            'email': payload['email'],
+            'firstName': 'Demo',
+            'lastName': 'User',
+            'company': 'Demo Company',
+            'cloudProviders': ['aws', 'azure']
+        }
+        
+        return {
+            'success': True,
+            'user': user_profile
+        }
+        
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expired")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token")
 
 # ================================
 # ENTERPRISE FEATURES ENDPOINTS
@@ -1139,10 +1366,7 @@ else:
             "message": "Enterprise features not available in this deployment"
         }
 
-=======
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
 def main():
-    """Start the production server"""
     print("Starting FISO Production API Server...")
     print("Real cloud data integration enabled")
     print("AI prediction engine ready")
@@ -1153,11 +1377,7 @@ def main():
         "production_api_server:app",
         host="0.0.0.0",
         port=8000,
-<<<<<<< HEAD
         reload=False,
-=======
-        reload=True,
->>>>>>> dc0a2b070ef65222c46f27ca4c5946e355643d78
         log_level="info"
     )
 

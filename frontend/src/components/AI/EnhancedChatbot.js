@@ -36,26 +36,55 @@ const ChatContainer = styled(Paper)(({ theme }) => ({
   backdropFilter: 'blur(20px)',
   borderRadius: 20,
   border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
-  height: '600px',
+  height: 'calc(100vh - 200px)', // More responsive height
+  maxHeight: '700px', // Maximum height limit
+  minHeight: '500px', // Minimum height to prevent collapse
   display: 'flex',
   flexDirection: 'column',
   overflow: 'hidden',
+  [theme.breakpoints.down('md')]: {
+    height: 'calc(100vh - 150px)',
+    minHeight: '400px',
+  },
+  [theme.breakpoints.down('sm')]: {
+    height: 'calc(100vh - 120px)',
+    minHeight: '350px',
+    borderRadius: 16,
+  },
 }));
 
 const MessageBubble = styled(Box)(({ theme, isUser }) => ({
-  maxWidth: '70%',
+  maxWidth: '75%',
   padding: '12px 16px',
-  borderRadius: isUser ? '20px 20px 4px 20px' : '20px 20px 20px 4px',
-  background: isUser 
-    ? `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.primary.dark})`
-    : alpha(theme.palette.background.paper, 0.8),
-  color: isUser ? theme.palette.primary.contrastText : theme.palette.text.primary,
+  borderRadius: isUser ? '20px 20px 6px 20px' : '20px 20px 20px 6px',
+  backgroundColor: isUser 
+    ? (theme.palette.mode === 'dark' ? '#333' : '#000')
+    : (theme.palette.mode === 'dark' ? '#1a1a1a' : '#f5f5f5'),
+  color: isUser 
+    ? (theme.palette.mode === 'dark' ? '#fff' : '#fff') 
+    : theme.palette.text.primary,
   marginBottom: '8px',
   alignSelf: isUser ? 'flex-end' : 'flex-start',
   boxShadow: theme.palette.mode === 'dark'
-    ? `0 4px 20px ${alpha('#000', 0.3)}`
-    : `0 4px 20px ${alpha('#000', 0.1)}`,
+    ? '0 2px 8px rgba(0,0,0,0.3)'
+    : '0 2px 8px rgba(0,0,0,0.1)',
   position: 'relative',
+  wordWrap: 'break-word',
+  overflowWrap: 'break-word',
+  border: isUser 
+    ? 'none'
+    : `1px solid ${theme.palette.mode === 'dark' ? '#333' : '#e0e0e0'}`,
+  [theme.breakpoints.down('md')]: {
+    maxWidth: '85%',
+    padding: '10px 14px',
+    fontSize: '0.9rem',
+  },
+  [theme.breakpoints.down('sm')]: {
+    maxWidth: '95%',
+    padding: '8px 12px',
+    fontSize: '0.875rem',
+    borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
+  },
   '&::before': !isUser ? {
     content: '""',
     position: 'absolute',
@@ -123,22 +152,82 @@ function EnhancedChatbot() {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = inputValue;
     setInputValue('');
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiResponse = generateAIResponse(inputValue);
+    try {
+      // Call the Groq API backend
+      const response = await fetch('/api/chatbot/message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: JSON.stringify({
+          message: currentInput,
+          conversation_history: messages.filter(msg => msg.type !== 'greeting').map(msg => ({
+            role: msg.isUser ? 'user' : 'assistant',
+            content: msg.text
+          }))
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('API Response:', data); // Debug log
+      
+      // Ensure we extract the message text properly
+      let messageText = '';
+      let messageType = 'text';
+      let messageData = null;
+      
+      if (typeof data === 'string') {
+        messageText = data;
+      } else if (data.message) {
+        messageText = typeof data.message === 'string' ? data.message : JSON.stringify(data.message);
+        messageType = data.response_type || data.type || 'text';
+        messageData = data.data || null;
+      } else if (data.response) {
+        // Handle nested response format
+        if (typeof data.response === 'object' && data.response.message) {
+          messageText = data.response.message;
+          messageType = data.response.response_type || data.response.type || 'text';
+          messageData = data.response.data || null;
+        } else {
+          messageText = typeof data.response === 'string' ? data.response : JSON.stringify(data.response);
+        }
+      } else {
+        messageText = 'I apologize, but I encountered an issue processing your request. Please try again.';
+      }
+      
       setMessages(prev => [...prev, {
         id: Date.now() + 1,
-        text: aiResponse.text,
+        text: messageText,
+        isUser: false,
+        timestamp: new Date(),
+        type: messageType,
+        data: messageData
+      }]);
+    } catch (error) {
+      console.error('Error sending message to chatbot:', error);
+      
+      // Fallback to local response generation if API fails
+      const aiResponse = generateAIResponse(currentInput);
+      setMessages(prev => [...prev, {
+        id: Date.now() + 1,
+        text: `⚠️ **Offline Mode Active**\n\n${aiResponse.text}\n\n*Note: Connected to fallback mode. Some features may be limited.*`,
         isUser: false,
         timestamp: new Date(),
         type: aiResponse.type,
         data: aiResponse.data
       }]);
+    } finally {
       setIsTyping(false);
-    }, 1500 + Math.random() * 1000);
+    }
   };
 
   const generateAIResponse = (input) => {
@@ -212,26 +301,36 @@ function EnhancedChatbot() {
   };
 
   return (
-    <Box sx={{ height: '100%', p: 3 }}>
+    <Box sx={{ 
+      height: '100%', 
+      p: { xs: 1, sm: 2, md: 3 },
+      display: 'flex',
+      flexDirection: 'column'
+    }}>
       <ChatContainer elevation={0}>
         {/* Chat Header */}
         <Box sx={{ 
-          p: 3, 
+          p: { xs: 2, sm: 3 }, 
           borderBottom: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-          background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${alpha(theme.palette.secondary.main, 0.1)} 100%)`,
+          backgroundColor: theme.palette.mode === 'dark' ? '#000' : '#fff',
         }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            justifyContent: 'space-between',
+            flexDirection: { xs: 'column', sm: 'row' },
+            gap: { xs: 2, sm: 0 }
+          }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
               <Avatar sx={{ 
                 bgcolor: 'primary.main',
-                background: `linear-gradient(45deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                width: 48,
-                height: 48
+                width: { xs: 40, sm: 48 },
+                height: { xs: 40, sm: 48 }
               }}>
                 <SmartToyOutlined />
               </Avatar>
               <Box>
-                <Typography variant="h6" fontWeight="bold">
+                <Typography variant="h6" fontWeight="bold" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
                   FISO AI Assistant
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -248,7 +347,7 @@ function EnhancedChatbot() {
                 </Box>
               </Box>
             </Box>
-            <Box sx={{ display: 'flex', gap: 1 }}>
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: { xs: 'center', sm: 'flex-end' } }}>
               <Chip 
                 icon={<AutoAwesomeOutlined />} 
                 label="Smart Mode" 
@@ -312,18 +411,18 @@ function EnhancedChatbot() {
                         lineHeight: 1.5
                       }}
                     >
-                      {message.text}
+                      {typeof message.text === 'string' ? message.text : JSON.stringify(message.text)}
                     </Typography>
                     {message.data && (
                       <Box sx={{ mt: 1, pt: 1, borderTop: `1px solid ${alpha('#fff', 0.2)}` }}>
-                        {message.type === 'optimization' && (
+                        {message.type === 'optimization' && message.data?.totalSavings && (
                           <Chip 
                             label={`Potential savings: $${message.data.totalSavings}/month`}
                             size="small"
                             sx={{ bgcolor: alpha('#fff', 0.2) }}
                           />
                         )}
-                        {message.type === 'prediction' && (
+                        {message.type === 'prediction' && message.data?.confidence && (
                           <Chip 
                             label={`${message.data.confidence}% confidence`}
                             size="small"
@@ -383,27 +482,43 @@ function EnhancedChatbot() {
 
         {/* Input Area */}
         <Box sx={{ 
-          p: 2, 
+          p: { xs: 1.5, sm: 2 }, 
           borderTop: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-          background: alpha(theme.palette.background.paper, 0.8)
+          backgroundColor: theme.palette.mode === 'dark' ? '#000' : '#fff'
         }}>
-          <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
-            <IconButton 
-              size="small" 
-              onClick={toggleVoiceInput}
-              sx={{ 
-                color: isListening ? 'error.main' : 'text.secondary',
-                '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.1) }
-              }}
-            >
-              <MicOutlined />
-            </IconButton>
-            <IconButton 
-              size="small"
-              sx={{ '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.1) } }}
-            >
-              <AttachFileOutlined />
-            </IconButton>
+          <Box sx={{ 
+            display: 'flex', 
+            alignItems: 'flex-end', 
+            gap: { xs: 0.5, sm: 1 },
+            flexWrap: { xs: 'wrap', sm: 'nowrap' }
+          }}>
+            <Box sx={{ 
+              display: { xs: 'none', sm: 'flex' }, 
+              gap: 0.5 
+            }}>
+              <IconButton 
+                size="small" 
+                onClick={toggleVoiceInput}
+                sx={{ 
+                  color: isListening ? 'error.main' : 'text.secondary',
+                  '&:hover': { 
+                    bgcolor: theme.palette.mode === 'dark' ? '#333' : '#f5f5f5' 
+                  }
+                }}
+              >
+                <MicOutlined />
+              </IconButton>
+              <IconButton 
+                size="small"
+                sx={{ 
+                  '&:hover': { 
+                    bgcolor: theme.palette.mode === 'dark' ? '#333' : '#f5f5f5' 
+                  } 
+                }}
+              >
+                <AttachFileOutlined />
+              </IconButton>
+            </Box>
             <TextField
               fullWidth
               multiline
@@ -416,10 +531,14 @@ function EnhancedChatbot() {
               size="small"
               sx={{
                 '& .MuiOutlinedInput-root': {
-                  borderRadius: 3,
-                  bgcolor: alpha(theme.palette.background.paper, 0.8),
+                  borderRadius: { xs: 2, sm: 3 },
+                  backgroundColor: theme.palette.mode === 'dark' ? '#1a1a1a' : '#f9f9f9',
+                  fontSize: { xs: '14px', sm: '16px' },
                   '&:hover fieldset': {
                     borderColor: theme.palette.primary.main,
+                  },
+                  '& fieldset': {
+                    borderColor: theme.palette.mode === 'dark' ? '#333' : '#e0e0e0',
                   },
                 },
               }}
@@ -430,12 +549,10 @@ function EnhancedChatbot() {
               onClick={handleSendMessage}
               disabled={!inputValue.trim() || isTyping}
               sx={{ 
-                minWidth: 40,
-                width: 40,
-                height: 40,
-                boxShadow: theme.palette.mode === 'dark'
-                  ? `0 4px 20px ${alpha(theme.palette.primary.main, 0.3)}`
-                  : `0 4px 20px ${alpha(theme.palette.primary.main, 0.2)}`,
+                minWidth: { xs: 36, sm: 40 },
+                width: { xs: 36, sm: 40 },
+                height: { xs: 36, sm: 40 },
+                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
               }}
             >
               {isTyping ? (
